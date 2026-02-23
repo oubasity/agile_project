@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # Databases
+  db_users:
+    image: mysql:8.0
+    container_name: db_users
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_users
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_users_data:/var/lib/mysql
+    networks:
+      - agile-net
+
+  db_projects:
+    image: mysql:8.0
+    container_name: db_projects
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_projects
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_projects_data:/var/lib/mysql
+    networks:
+      - agile-net
+
+  db_tasks:
+    image: mysql:8.0
+    container_name: db_tasks
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_tasks
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_tasks_data:/var/lib/mysql
+    networks:
+      - agile-net
+
+  db_timetracking:
+    image: mysql:8.0
+    container_name: db_timetracking
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_timetracking
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysql_timetracking_data:/var/lib/mysql
+    networks:
+      - agile-net
+
+  db_reporting:
+    image: mysql:8.0
+    container_name: db_reporting
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_reporting
+    ports:
+      - "3310:3306"
+    volumes:
+      - mysql_reporting_data:/var/lib/mysql
+    networks:
+      - agile-net
+
+  # Message Broker
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - agile-net
+
+networks:
+  agile-net:
+    driver: bridge
+
+volumes:
+  mysql_users_data:
+  mysql_projects_data:
+  mysql_tasks_data:
+  mysql_timetracking_data:
+  mysql_reporting_data:

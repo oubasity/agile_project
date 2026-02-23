@@ -1,0 +1,150 @@
+📘 Documentation Complète : Agile Project Manager (Microservices)
+Ce document retrace toutes les étapes de la création de l'application Agile Project Manager basée sur une architecture microservices avec Spring Boot 3, Spring Cloud et Docker.
+🏗️ 1. Infrastructure & Base de données (Docker)
+Nous avons commencé par définir l'environnement d'exécution avec Docker Compose.
+Fichier : docker-compose.yml (à la racine)
+•
+5 Bases de données MySQL : db_users, db_projects, db_tasks, db_timetracking, db_reporting.
+•
+Message Broker : RabbitMQ (avec plugin management).
+•
+Réseau : agile-net (bridge).
+📦 2. Configuration Maven (Parent POM)
+Nous avons transformé le projet en Multi-modules pour gérer les dépendances Spring Cloud de manière centralisée.
+Fichier : pom.xml (Parent)
+•
+Spring Boot : 3.2.3
+•
+Java : 17
+•
+Spring Cloud : 2023.0.0
+•
+Modules : discovery-server, config-server, gateway-service, user-service, project-service, task-service, timetracking-service, reporting-service.
+🌐 3. Services d'Infrastructure (Spring Cloud)
+A. Discovery Server (Eureka)
+Permet aux microservices de se trouver mutuellement sans connaître les adresses IP.
+•
+Port : 8761
+•
+Annotation : @EnableEurekaServer
+B. Config Server
+Centralise les fichiers de configuration (application.yml) pour tous les services.
+•
+Port : 8888
+•
+Source : Dossier local config-repo.
+•
+Fichiers créés dans config-repo :
+◦
+application.yml (Config globale : Eureka, RabbitMQ).
+◦
+user-service.yml, project-service.yml, etc. (Configs spécifiques DB).
+C. Gateway Service
+Point d'entrée unique pour les clients (Frontend/Mobile).
+•
+Port : 8080
+•
+Routes définies :
+◦
+/api/users/** -> user-service
+◦
+/api/projects/** -> project-service
+◦
+/api/tasks/** -> task-service
+◦
+/api/timetracking/** -> timetracking-service
+◦
+/api/reporting/** -> reporting-service
+🚀 4. Microservices Métiers
+A. User-Service (Fondation)
+Gère les utilisateurs et leurs rôles.
+•
+Entité : User (id, username, email, role).
+•
+Port : 8081
+B. Project-Service
+Gère les projets et les sprints.
+•
+Entités : Project, Sprint.
+•
+Communication : Utilise OpenFeign pour appeler User-Service (vérification des membres).
+•
+Port : 8082
+C. Task-Service (Cœur du système)
+Gère les tâches (User Stories, Bugs).
+•
+Entité : Task.
+•
+Communication : Appelle Project-Service et User-Service via Feign.
+•
+Événement : Publie TaskCreatedEvent dans RabbitMQ lors de la création.
+•
+Port : 8083
+D. TimeTracking-Service
+Gère la saisie des temps.
+•
+Entité : TimeEntry.
+•
+Communication : Appelle Task-Service et User-Service via Feign.
+•
+Événement : Publie TimeLoggedEvent dans RabbitMQ lors de la saisie.
+•
+Port : 8084
+E. Reporting-Service (Analytique)
+Gère les statistiques agrégées.
+•
+Entité : ProjectStats.
+•
+Fonctionnement : Écoute les queues RabbitMQ (task.#, time.#) pour mettre à jour ses données en temps réel.
+•
+Port : 8085
+📨 5. Architecture Événementielle (RabbitMQ)
+Nous avons mis en place une communication asynchrone pour le reporting :
+1.
+Exchange : agile_exchange (Topic).
+2.
+Queues : reporting_queue.
+3.
+Routing Keys : task.created, time.logged.
+4.
+Flux :
+◦
+Task-Service -> (produit) -> RabbitMQ -> (consomme) -> Reporting-Service.
+◦
+TimeTracking-Service -> (produit) -> RabbitMQ -> (consomme) -> Reporting-Service.
+▶️ 6. Guide de Démarrage
+Voici la procédure exacte pour lancer tout le système :
+Étape 1 : Lancer l'infrastructure Docker
+Ouvrez un terminal à la racine du projet (là où est docker-compose.yml) et tapez :
+Shell Script
+docker-compose up -d
+Vérifiez que les 6 conteneurs sont "Up" avec docker-compose ps.
+Étape 2 : Lancer les applications Java
+Dans Android Studio (ou via 8 terminaux séparés), lancez les classes main dans cet ordre précis :
+1.
+DiscoveryServerApplication (Attendre qu'il démarre).
+2.
+ConfigServerApplication (Indispensable pour que les autres récupèrent leur config).
+3.
+GatewayServiceApplication.
+4.
+UserServiceApplication.
+5.
+ProjectServiceApplication.
+6.
+TaskServiceApplication.
+7.
+TimeTrackingServiceApplication.
+8.
+ReportingServiceApplication.
+Étape 3 : Tester l'application
+Vous pouvez maintenant utiliser Postman ou Curl pour interagir avec le système via le Gateway (Port 8080).
+Exemple de scénario de test :
+1.
+Créer un utilisateur : POST http://localhost:8080/api/users
+2.
+Créer un projet : POST http://localhost:8080/api/projects
+3.
+Créer une tâche : POST http://localhost:8080/api/tasks (Cela déclenchera un événement RabbitMQ).
+4.
+Vérifier le reporting : GET http://localhost:8080/api/reporting/projects (Vous devriez voir les stats mises à jour automatiquement).
