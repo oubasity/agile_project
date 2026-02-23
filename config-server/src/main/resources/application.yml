@@ -10,4 +10,4 @@ spring:
     config:
       server:
         native:
-          search-locations: file:///C:/Users/Ouba/Desktop/projet/agile-project-manager/config-repo
+          search-locations: file:../config-repo
