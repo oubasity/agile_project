@@ -2,40 +2,43 @@ server:
   port: 8080
 
 spring:
-  application:
-  config:
-    import: "optional:configserver:http://localhost:8888"
   cloud:
     gateway:
-      discovery:
-        locator:
-          enabled: true
-          lower-case-service-id: true
       routes:
         - id: user-service
           uri: lb://user-service
           predicates:
             - Path=/api/users/**
+          filters:
+            - AuthenticationFilter
 
         - id: project-service
           uri: lb://project-service
           predicates:
             - Path=/api/projects/**
+          filters:
+            - AuthenticationFilter
 
         - id: task-service
           uri: lb://task-service
           predicates:
             - Path=/api/tasks/**
+          filters:
+            - AuthenticationFilter
 
         - id: timetracking-service
           uri: lb://timetracking-service
           predicates:
             - Path=/api/timetracking/**
+          filters:
+            - AuthenticationFilter
 
         - id: reporting-service
           uri: lb://reporting-service
           predicates:
             - Path=/api/reporting/**
+          filters:
+            - AuthenticationFilter
 
 eureka:
   client:

@@ -1,5 +1,6 @@
 package com.umi.user.service;
 
+import com.umi.user.dto.UpdateUserRequest;
 import com.umi.user.model.User;
 import com.umi.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -35,14 +36,20 @@ public class UserService {
     }
 
     @Transactional
-    public User updateUser(Long id, User userDetails) {
+    public User updateUser(Long id, UpdateUserRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
 
-        user.setUsername(userDetails.getUsername());
-        user.setEmail(userDetails.getEmail());
-        user.setRole(userDetails.getRole());
-        user.setDailyCapacity(userDetails.getDailyCapacity());
+        // Only update fields that are present in the request
+        if (request.getEmail() != null) {
+            user.setEmail(request.getEmail());
+        }
+        if (request.getRole() != null) {
+            user.setRole(request.getRole());
+        }
+        if (request.getDailyCapacity() != null) {
+            user.setDailyCapacity(request.getDailyCapacity());
+        }
 
         return userRepository.save(user);
     }

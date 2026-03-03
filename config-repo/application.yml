@@ -33,3 +33,10 @@ spring.rabbitmq:
   port: 5672
   username: guest
   password: guest
+
+# JWT Configuration (shared between user-service and gateway-service)
+application:
+  security:
+    jwt:
+      secret-key: 635266556A586E3272357538782F413F4428472B4B6250655368566D59713374
+      expiration: 86400000 # 24 hours

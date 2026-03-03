@@ -10,4 +10,5 @@ spring:
     config:
       server:
         native:
+          # Using absolute path for diagnostics
           search-locations: file:///C:/Users/Ouba/Desktop/projet/agile-project-manager/config-repo
